@@ -3,7 +3,7 @@ apply from: '../gradle/publish.gradle'
 
 dependencies {
     api project(':base')
-    api "redis.clients:jedis:8.0.2"
+    api "redis.clients:jedis:8.1.0"
 
     testImplementation testFixtures(project(':base'))
 }
