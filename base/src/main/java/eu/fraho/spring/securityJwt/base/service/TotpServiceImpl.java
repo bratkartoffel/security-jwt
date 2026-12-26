@@ -7,6 +7,7 @@
 package eu.fraho.spring.securityJwt.base.service;
 
 import eu.fraho.libs.totp.Totp;
+import eu.fraho.libs.totp.TotpException;
 import eu.fraho.libs.totp.TotpSettings;
 import eu.fraho.spring.securityJwt.base.config.TotpProperties;
 import lombok.AllArgsConstructor;
@@ -19,7 +20,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
-@Slf4j
 @NoArgsConstructor
 @AllArgsConstructor
 public class TotpServiceImpl implements TotpService, InitializingBean {
@@ -28,8 +28,8 @@ public class TotpServiceImpl implements TotpService, InitializingBean {
     private Totp totp;
 
     @Override
-    public boolean verifyCode(String secret, int code) {
-        return totp.verifyCode(base32.decode(secret), code);
+    public long verifyCode(String secret, int code, long lastWindow) throws TotpException {
+        return totp.verify(base32.decode(secret), code, lastWindow);
     }
 
     @Override

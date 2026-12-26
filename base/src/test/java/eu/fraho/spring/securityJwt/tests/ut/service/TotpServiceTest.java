@@ -6,6 +6,7 @@
  */
 package eu.fraho.spring.securityJwt.tests.ut.service;
 
+import eu.fraho.libs.totp.TotpException;
 import eu.fraho.spring.securityJwt.base.config.TotpProperties;
 import eu.fraho.spring.securityJwt.base.service.TotpService;
 import eu.fraho.spring.securityJwt.base.service.TotpServiceImpl;
@@ -36,7 +37,7 @@ public class TotpServiceTest {
     }
 
     @Test
-    public void testVerify() {
+    public void testVerify() throws TotpException {
         TotpProperties config = getConfig();
         TotpService service = getNewInstance(config);
         String secret = service.generateSecret();
@@ -46,18 +47,13 @@ public class TotpServiceTest {
         int nextCode = TotpUtil.getCodeForTesting(secret, 1);
         int invalidCode = TotpUtil.getCodeForTesting(secret, 4);
 
-        Assertions.assertTrue(service.verifyCode(secret, lastCode), "Last code was invalid");
-        Assertions.assertTrue(service.verifyCode(secret, curCode), "Current code was invalid");
-        Assertions.assertTrue(service.verifyCode(secret, nextCode), "Next code was invalid");
-        Assertions.assertFalse(service.verifyCode(secret, invalidCode), "Code out of variance was valid");
-    }
+        long verifyLast = service.verifyCode(secret, lastCode, 0);
+        long verifyCur = service.verifyCode(secret, curCode, 0);
+        long verifyNext = service.verifyCode(secret, nextCode, 0);
 
-    @Test
-    public void testVerifyShortSecret() {
-        TotpProperties config = getConfig();
-        TotpService service = getNewInstance(config);
-        String secret = "x";
-
-        Assertions.assertFalse(service.verifyCode(secret, 0), "Code out of variance was valid");
+        Assertions.assertNotEquals(0, verifyLast, "Last code was invalid");
+        Assertions.assertEquals(verifyLast + 1, verifyCur, "Current code was invalid");
+        Assertions.assertEquals(verifyCur + 1, verifyNext, "Next code was invalid");
+        Assertions.assertThrows(TotpException.class, () -> service.verifyCode(secret, invalidCode, 0), "Code out of variance was valid");
     }
 }

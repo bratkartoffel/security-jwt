@@ -1,7 +1,7 @@
 # Chanegelog
 
 ### [unreleased]
-* no changes yet
+* (base) upgrade totp to 2.0.0
 
 ### [5.4.1] (2026-11-09)
 * (base) remember last used totp codes during login, prevent replay attacks (thanks to Rathnadeepan / @HotWater-015 for reporting this)
