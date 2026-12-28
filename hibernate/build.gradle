@@ -6,5 +6,5 @@ dependencies {
     api "org.springframework.boot:spring-boot-starter-data-jpa:3.0.0"
 
     testImplementation testFixtures(project(':base'))
-    testImplementation "com.h2database:h2:2.5.252"
+    testImplementation "com.h2database:h2:2.6.260"
 }
